@@ -21,6 +21,10 @@ There is no test suite.
 
 **Single-page shell.** `app/page.tsx` is one large client component that owns all app state: user profile, vouchers, impact logs, missions, notifications, language and active mock account. It passes this state and callbacks down to the `components/Tab*.tsx` tab views and the `*Modal.tsx` components. Navigation is a `TabId` state managed through `BottomNav`, not routing. When you add a feature, you'll usually add state and handlers in `page.tsx` and pass them as props.
 
+**Layout.** The UI is mobile-first (a phone-frame `max-w-md` column with `BottomNav`). At the `lg:` breakpoint the same tree becomes a desktop dashboard: `SideNav` on the left and `DesktopRail` on the right, plus a split login screen with `DesktopBrandPanel`. Desktop changes are made with `lg:` classes on the existing markup in `page.tsx`, not with separate components, so keep the mobile layout working when you edit them.
+
+**Auth.** `lib/auth/localAccounts.ts` provides demo-only register and login. Passwords are salted and SHA-256 hashed, but accounts live in `localStorage` (`ecostay_local_accounts_v1`), so it isn't real auth. The login gate in `page.tsx` uses `ecostay_logged_in_v5` and `ecostay_active_account_v5`.
+
 **Persistence.** `page.tsx` hydrates from `localStorage` keys suffixed `_v5` (`ecostay_user_profile_v5`, etc.) and writes them back on every change once `isLoaded` is true. If you change the shape of persisted data, bump the key suffix so stale browser data doesn't break hydration. Chat sessions are stored separately (`lib/ai/chatStorage.ts`, keys `_v2`).
 
 **Data.** `data/types.ts` holds the domain types. `data/mockData.ts` holds the seed data (missions, rewards, vouchers, mock accounts) and `data/greenDestinations.ts` the destination content.
