@@ -18,18 +18,25 @@ import {
   LayoutGrid,
   Leaf,
   ShieldCheck,
-  Bot
+  Bot,
+  Minus,
+  Plus
 } from 'lucide-react';
 import { UserProfile, GreenDestination, DestinationCategory } from '@/data/types';
 import { triggerEcoConfetti } from './Confetti';
 import { getDictionary, formatText, localizePrice, Lang } from '@/lib/i18n';
 import { EcoMap } from './EcoMap';
 
+const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 interface TabHomeProps {
   user: UserProfile;
   destinations: GreenDestination[];
   currentLang?: Lang;
-  onBookService: (destination: GreenDestination) => void;
+  onBookService: (destination: GreenDestination, serviceDate: string, guests: number) => void;
   onNavigateToEarn: () => void;
   onOpenAIChat: () => void;
 }
@@ -46,6 +53,14 @@ export const TabHome: React.FC<TabHomeProps> = ({
   const [selectedLocation, setSelectedLocation] = useState<string>('Hội An');
   const [selectedCategory, setSelectedCategory] = useState<DestinationCategory>('all');
   const [viewingDestination, setViewingDestination] = useState<GreenDestination | null>(null);
+  const [bookDate, setBookDate] = useState(localToday());
+  const [bookGuests, setBookGuests] = useState(1);
+
+  // Fresh form each time a venue is opened
+  useEffect(() => {
+    setBookDate(localToday());
+    setBookGuests(1);
+  }, [viewingDestination]);
 
   const t = getDictionary(currentLang);
 
@@ -202,8 +217,9 @@ export const TabHome: React.FC<TabHomeProps> = ({
   };
 
   const handleConfirmBooking = (dest: GreenDestination) => {
-    triggerEcoConfetti();
-    onBookService(dest);
+    // Invalid input is still sent: page.tsx records it as a failed booking
+    if (bookDate >= localToday() && bookGuests >= 1) triggerEcoConfetti();
+    onBookService(dest, bookDate, bookGuests);
     setViewingDestination(null);
   };
 
@@ -559,6 +575,41 @@ export const TabHome: React.FC<TabHomeProps> = ({
 
               {/* Action buttons */}
               <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
+                <div className="flex items-end gap-2">
+                  <label className="flex-1 text-[11px] font-semibold text-slate-600">
+                    {t.home.bookDateLabel}
+                    <input
+                      type="date"
+                      value={bookDate}
+                      onChange={(e) => setBookDate(e.target.value)}
+                      className="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
+                    />
+                  </label>
+                  <div className="text-[11px] font-semibold text-slate-600">
+                    <span>{t.home.bookGuestsLabel}</span>
+                    <div className="mt-1 flex items-center rounded-xl border border-slate-200 bg-slate-50">
+                      <button
+                        type="button"
+                        onClick={() => setBookGuests((g) => Math.max(0, g - 1))}
+                        className="p-2 text-slate-600 hover:text-emerald-800"
+                        aria-label="-1"
+                      >
+                        <Minus size={12} />
+                      </button>
+                      <span className="w-6 text-center text-xs font-bold text-slate-800" aria-live="polite">
+                        {bookGuests}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setBookGuests((g) => Math.min(20, g + 1))}
+                        className="p-2 text-slate-600 hover:text-emerald-800"
+                        aria-label="+1"
+                      >
+                        <Plus size={12} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
                 <button
                   onClick={() => handleConfirmBooking(viewingDestination)}
                   className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#1E4D3E] py-2.5 text-xs font-bold text-white shadow hover:bg-[#16392E] active:scale-98 transition-all"

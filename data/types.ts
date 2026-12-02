@@ -121,3 +121,25 @@ export interface AppNotification {
   category: 'points' | 'welcome' | 'event' | 'reward';
   isRead: boolean;
 }
+
+export interface Booking {
+  id: string;
+  destinationId: string;
+  name: string;
+  image: string;
+  categoryName: string;
+  location: string;
+  serviceDate: string; // local YYYY-MM-DD; doubles as the expiry date
+  guests: number;
+  bookedAt: string; // ISO timestamp
+  pointsReward: number;
+  status: 'success' | 'failed';
+  failReason?: 'pastDate' | 'noGuests';
+}
+
+export interface BankAccount {
+  bankName: string;
+  accountNumber: string;
+  holderName: string;
+  linkedAt: string;
+}

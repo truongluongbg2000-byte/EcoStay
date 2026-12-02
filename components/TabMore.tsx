@@ -17,8 +17,10 @@ import {
   Check,
   X,
   UserCheck,
+  Landmark,
 } from 'lucide-react';
-import { UserProfile } from '@/data/types';
+import { UserProfile, BankAccount } from '@/data/types';
+import { BankLinkModal, maskAccount } from './BankLinkModal';
 import {
   formatText,
   getDictionary,
@@ -37,6 +39,9 @@ interface TabMoreProps {
   onOpenFeedback: () => void;
   onOpenAbout: () => void;
   onResetData: () => void;
+  bankAccount: BankAccount | null;
+  onLinkBank: (account: BankAccount) => void;
+  onUnlinkBank: () => void;
   onOpenAuth?: () => void;
   onLogout?: () => void;
 }
@@ -51,11 +56,15 @@ export const TabMore: React.FC<TabMoreProps> = ({
   onOpenFeedback,
   onOpenAbout,
   onResetData,
+  bankAccount,
+  onLinkBank,
+  onUnlinkBank,
   onOpenAuth,
   onLogout,
 }) => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLangModalOpen, setIsLangModalOpen] = useState(false);
+  const [isBankModalOpen, setIsBankModalOpen] = useState(false);
 
   const t = getDictionary(currentLang);
   const currentLangMeta = getLanguageMeta(currentLang);
@@ -196,6 +205,28 @@ export const TabMore: React.FC<TabMoreProps> = ({
             <span className="text-xs font-semibold text-slate-700">{t.more.userGuide}</span>
           </div>
           <ChevronRight size={16} className="text-slate-300" />
+        </button>
+
+        {/* Bank Linking */}
+        <button
+          onClick={() => setIsBankModalOpen(true)}
+          className="flex w-full items-center justify-between p-3 hover:bg-slate-50 rounded-2xl transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="text-emerald-800">
+              <Landmark size={18} />
+            </div>
+            <span className="text-xs font-semibold text-slate-700">{t.more.bankLink}</span>
+          </div>
+          {bankAccount ? (
+            <span className="text-[11px] font-bold text-[#1E4D3E] bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">
+              {bankAccount.bankName} {maskAccount(bankAccount.accountNumber)}
+            </span>
+          ) : (
+            <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-xl">
+              {t.more.bankNotLinked}
+            </span>
+          )}
         </button>
 
         {/* Order History */}
@@ -413,6 +444,14 @@ export const TabMore: React.FC<TabMoreProps> = ({
           </div>
         </div>
       )}
+      <BankLinkModal
+        isOpen={isBankModalOpen}
+        onClose={() => setIsBankModalOpen(false)}
+        bankAccount={bankAccount}
+        onLink={onLinkBank}
+        onUnlink={onUnlinkBank}
+        currentLang={currentLang}
+      />
     </div>
   );
 };

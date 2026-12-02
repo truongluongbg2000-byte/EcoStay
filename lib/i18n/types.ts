@@ -157,6 +157,8 @@ export interface AppDictionary {
     bookAndEarnBtn: string; // uses {points}
     openGoogleMaps: string;
     ecoBotLabel: string;
+    bookDateLabel: string;
+    bookGuestsLabel: string;
   };
   map: {
     title: string;
@@ -192,6 +194,14 @@ export interface AppDictionary {
     statusReady: string;
     expLabel: string;
     useNowBtn: string;
+    bookingsTitle: string;
+    bookedAtLabel: string;
+    guestsLabel: string;
+    statusSuccess: string;
+    statusFailed: string;
+    statusExpired: string;
+    failPastDate: string;
+    failNoGuests: string;
     categories: {
       all: string;
       food: string;
@@ -315,6 +325,17 @@ export interface AppDictionary {
     switchAccountTitle: string;
     switchAccountDesc: string;
     saveSettingsBtn: string;
+    bankLink: string;
+    bankNotLinked: string;
+    bankTitle: string;
+    bankLabel: string;
+    bankAccountLabel: string;
+    bankHolderLabel: string;
+    bankLinkBtn: string;
+    bankUnlinkBtn: string;
+    bankUnlinkConfirm: string;
+    bankDemoNote: string;
+    bankInvalidAccount: string;
   };
   chat: {
     subtitle: string;
@@ -416,6 +437,9 @@ export interface AppDictionary {
     alreadyCompletedQr: string; // uses {title}
     feedbackThanks: string; // uses {points}
     readAllSuccess: string;
+    bookFailed: string;
+    bankLinked: string;
+    bankUnlinked: string;
   };
   data: {
     missions: Record<

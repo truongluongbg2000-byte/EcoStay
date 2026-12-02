@@ -17,7 +17,9 @@ import {
   Voucher,
   ImpactLog,
   DetailedMission,
-  AppNotification
+  AppNotification,
+  Booking,
+  BankAccount
 } from '@/data/types';
 import { Header } from '@/components/Header';
 import { BottomNav, TabId } from '@/components/BottomNav';
@@ -54,6 +56,8 @@ const STORAGE_KEY_LANG = 'ecostay_lang_v5';
 const STORAGE_KEY_ACTIVE_ACCOUNT = 'ecostay_active_account_v5';
 const STORAGE_KEY_NOTIFICATIONS = 'ecostay_notifications_v5';
 const STORAGE_KEY_LOGGED_IN = 'ecostay_logged_in_v5';
+const STORAGE_KEY_BOOKINGS = 'ecostay_bookings_v5';
+const STORAGE_KEY_BANK = 'ecostay_bank_v5';
 
 const todayKey = () => {
   const d = new Date();
@@ -81,6 +85,8 @@ export default function EcoStayApp() {
   const [logs, setLogs] = useState<ImpactLog[]>(initialImpactLogs);
   const [missions, setMissions] = useState<DetailedMission[]>(initialMissions);
   const [notifications, setNotifications] = useState<AppNotification[]>(initialNotifications);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bankAccount, setBankAccount] = useState<BankAccount | null>(null);
   const [currentLang, setCurrentLang] = useState<Lang>('vi');
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -138,6 +144,12 @@ export default function EcoStayApp() {
 
       const savedNotifs = localStorage.getItem(STORAGE_KEY_NOTIFICATIONS);
       if (savedNotifs) setNotifications(JSON.parse(savedNotifs));
+
+      const savedBookings = localStorage.getItem(STORAGE_KEY_BOOKINGS);
+      if (savedBookings) setBookings(JSON.parse(savedBookings));
+
+      const savedBank = localStorage.getItem(STORAGE_KEY_BANK);
+      if (savedBank) setBankAccount(JSON.parse(savedBank));
     } catch (e) {
       console.warn('LocalStorage load failed', e);
     } finally {
@@ -164,10 +176,13 @@ export default function EcoStayApp() {
       localStorage.setItem(STORAGE_KEY_LANG, currentLang);
       localStorage.setItem(STORAGE_KEY_LOGGED_IN, isLoggedIn ? '1' : '0');
       localStorage.setItem(STORAGE_KEY_NOTIFICATIONS, JSON.stringify(notifications));
+      localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(bookings));
+      if (bankAccount) localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(bankAccount));
+      else localStorage.removeItem(STORAGE_KEY_BANK);
     } catch (e) {
       console.warn('LocalStorage save failed', e);
     }
-  }, [user, vouchers, logs, missions, notifications, currentLang, currentAccountId, isLoggedIn, isLoaded]);
+  }, [user, vouchers, logs, missions, notifications, bookings, bankAccount, currentLang, currentAccountId, isLoggedIn, isLoaded]);
 
   const handleMarkNotificationRead = (notifId: string) => {
     setNotifications((prev) =>
@@ -257,10 +272,39 @@ export default function EcoStayApp() {
   };
 
   // Handler: Book Service from Home Green Destination
-  const handleBookService = (dest: GreenDestination) => {
+  const handleBookService = (dest: GreenDestination, serviceDate: string, guests: number) => {
     const dTrans = t.data.destinations[dest.id];
     const dName = dTrans?.name || dest.name;
     const dLoc = t.data.locations[dest.location] || dest.location;
+
+    // YYYY-MM-DD strings compare correctly as plain strings
+    const failReason: Booking['failReason'] =
+      !serviceDate || serviceDate < todayKey() ? 'pastDate' : guests < 1 ? 'noGuests' : undefined;
+
+    const booking: Booking = {
+      id: `booking-${Date.now()}`,
+      destinationId: dest.id,
+      name: dest.name,
+      image: dest.image,
+      categoryName: dest.categoryName,
+      location: dest.location,
+      serviceDate,
+      guests,
+      bookedAt: new Date().toISOString(),
+      pointsReward: dest.pointsReward,
+      status: failReason ? 'failed' : 'success',
+      failReason,
+    };
+    setBookings((prev) => [booking, ...prev]);
+
+    if (failReason) {
+      showToast(
+        formatText(t.toasts.bookFailed, {
+          reason: failReason === 'pastDate' ? t.rewards.failPastDate : t.rewards.failNoGuests,
+        })
+      );
+      return;
+    }
 
     setUser((prev) => ({
       ...prev,
@@ -442,6 +486,8 @@ export default function EcoStayApp() {
     setCurrentAccountId(account.id);
     setUser(account.profile);
     setVouchers(account.initialVouchers);
+    setBookings([]);
+    setBankAccount(null);
     setLogs(account.initialLogs);
     setMissions(initialMissions);
 
@@ -503,6 +549,8 @@ export default function EcoStayApp() {
     setCurrentAccountId(newId);
     setUser(newProfile);
     setVouchers([]);
+    setBookings([]);
+    setBankAccount(null);
     setLogs(newLogs);
 
     try {
@@ -562,6 +610,10 @@ export default function EcoStayApp() {
       localStorage.removeItem(STORAGE_KEY_MISSIONS);
       localStorage.removeItem(STORAGE_KEY_LANG);
       localStorage.removeItem(STORAGE_KEY_NOTIFICATIONS);
+      localStorage.removeItem(STORAGE_KEY_BOOKINGS);
+      localStorage.removeItem(STORAGE_KEY_BANK);
+      setBookings([]);
+      setBankAccount(null);
       setCurrentAccountId('user-1');
       setUser(initialUserProfile);
       setVouchers(initialVouchers);
@@ -611,13 +663,18 @@ export default function EcoStayApp() {
     );
   }
 
+  const today = todayKey();
+  const cartCount =
+    vouchers.filter((v) => !v.isUsed).length +
+    bookings.filter((b) => b.status === 'success' && b.serviceDate >= today).length;
+
   return (
     <div className="contents lg:flex lg:min-h-screen lg:w-full">
     <SideNav
       activeTab={activeTab}
       onSelectTab={setActiveTab}
       onOpenAIChat={() => setIsAIChatOpen(true)}
-      cartCount={vouchers.filter((v) => !v.isUsed).length}
+      cartCount={cartCount}
       currentLang={currentLang}
       user={user}
     />
@@ -649,6 +706,7 @@ export default function EcoStayApp() {
             userPoints={user.carbonPoints}
             rewards={rewards}
             vouchers={vouchers}
+            bookings={bookings}
             currentLang={currentLang}
             onRedeemReward={handleRedeemReward}
             onSelectVoucher={setSelectedVoucher}
@@ -691,6 +749,15 @@ export default function EcoStayApp() {
             onOpenFeedback={() => setIsFeedbackOpen(true)}
             onOpenAbout={() => setIsAboutOpen(true)}
             onResetData={handleResetData}
+            bankAccount={bankAccount}
+            onLinkBank={(acc) => {
+              setBankAccount(acc);
+              showToast(formatText(t.toasts.bankLinked, { bank: acc.bankName }), <CheckCircle2 size={16} className="text-emerald-400" />);
+            }}
+            onUnlinkBank={() => {
+              setBankAccount(null);
+              showToast(t.toasts.bankUnlinked);
+            }}
             onOpenAuth={() => setIsAuthOpen(true)}
             onLogout={handleLogout}
           />
@@ -701,7 +768,7 @@ export default function EcoStayApp() {
       <BottomNav
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        cartCount={vouchers.filter((v) => !v.isUsed).length}
+        cartCount={cartCount}
         currentLang={currentLang}
       />
 
