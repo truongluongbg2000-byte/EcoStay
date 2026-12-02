@@ -18,8 +18,10 @@ import {
   X,
   UserCheck,
   Landmark,
+  CalendarCheck,
 } from 'lucide-react';
-import { UserProfile, BankAccount } from '@/data/types';
+import { UserProfile, BankAccount, Booking } from '@/data/types';
+import { BookingCard } from './BookingCard';
 import { BankLinkModal, maskAccount } from './BankLinkModal';
 import {
   formatText,
@@ -39,6 +41,7 @@ interface TabMoreProps {
   onOpenFeedback: () => void;
   onOpenAbout: () => void;
   onResetData: () => void;
+  bookings: Booking[];
   bankAccount: BankAccount | null;
   onLinkBank: (account: BankAccount) => void;
   onUnlinkBank: () => void;
@@ -56,6 +59,7 @@ export const TabMore: React.FC<TabMoreProps> = ({
   onOpenFeedback,
   onOpenAbout,
   onResetData,
+  bookings,
   bankAccount,
   onLinkBank,
   onUnlinkBank,
@@ -65,6 +69,7 @@ export const TabMore: React.FC<TabMoreProps> = ({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLangModalOpen, setIsLangModalOpen] = useState(false);
   const [isBankModalOpen, setIsBankModalOpen] = useState(false);
+  const [isBookingsOpen, setIsBookingsOpen] = useState(false);
 
   const t = getDictionary(currentLang);
   const currentLangMeta = getLanguageMeta(currentLang);
@@ -205,6 +210,27 @@ export const TabMore: React.FC<TabMoreProps> = ({
             <span className="text-xs font-semibold text-slate-700">{t.more.userGuide}</span>
           </div>
           <ChevronRight size={16} className="text-slate-300" />
+        </button>
+
+        {/* Booked Services */}
+        <button
+          onClick={() => setIsBookingsOpen(true)}
+          className="flex w-full items-center justify-between p-3 hover:bg-slate-50 rounded-2xl transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="text-emerald-800">
+              <CalendarCheck size={18} />
+            </div>
+            <span className="text-xs font-semibold text-slate-700">{t.rewards.bookingsTitle}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {bookings.length > 0 && (
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                {bookings.length}
+              </span>
+            )}
+            <ChevronRight size={16} className="text-slate-300" />
+          </div>
         </button>
 
         {/* Bank Linking */}
@@ -444,6 +470,35 @@ export const TabMore: React.FC<TabMoreProps> = ({
           </div>
         </div>
       )}
+      {isBookingsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fadeIn">
+          <div className="relative w-full max-w-md rounded-3xl bg-[#F8FAF8] p-5 shadow-2xl max-h-[90vh] flex flex-col text-left">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
+                  <CalendarCheck size={18} />
+                </div>
+                <h3 className="text-sm font-bold text-slate-800">{t.rewards.bookingsTitle}</h3>
+              </div>
+              <button
+                onClick={() => setIsBookingsOpen(false)}
+                className="rounded-full bg-slate-100 p-1.5 text-slate-500 hover:bg-slate-200"
+                aria-label={t.common.close}
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="mt-3 flex-1 overflow-y-auto space-y-3 pr-1">
+              {bookings.length === 0 ? (
+                <p className="py-8 text-center text-xs text-slate-500">{t.rewards.bookingsEmpty}</p>
+              ) : (
+                bookings.map((b) => <BookingCard key={b.id} booking={b} currentLang={currentLang} />)
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       <BankLinkModal
         isOpen={isBankModalOpen}
         onClose={() => setIsBankModalOpen(false)}

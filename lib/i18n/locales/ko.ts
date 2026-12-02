@@ -148,6 +148,7 @@ export const ko: AppDictionary = {
     expLabel: '유효기간:',
     useNowBtn: '지금 사용하기',
     bookingsTitle: '예약한 서비스',
+    bookingsEmpty: '아직 예약한 서비스가 없습니다. 홈에서 친환경 장소를 선택하세요!',
     bookedAtLabel: '예약 시간',
     guestsLabel: '인원',
     statusSuccess: '성공',

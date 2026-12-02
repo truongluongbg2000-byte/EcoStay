@@ -152,6 +152,7 @@ export const en: AppDictionary = {
     expLabel: 'Exp:',
     useNowBtn: 'Use Now',
     bookingsTitle: 'Booked services',
+    bookingsEmpty: 'No bookings yet. Pick a green venue on the Home tab!',
     bookedAtLabel: 'Booked at',
     guestsLabel: 'Guests',
     statusSuccess: 'Success',

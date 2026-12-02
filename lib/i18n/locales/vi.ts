@@ -151,6 +151,7 @@ export const vi: AppDictionary = {
     expLabel: 'HSD:',
     useNowBtn: 'Sử dụng ngay',
     bookingsTitle: 'Dịch vụ đã đặt',
+    bookingsEmpty: 'Bạn chưa đặt dịch vụ nào. Hãy chọn một cơ sở xanh ở Trang chủ!',
     bookedAtLabel: 'Đặt lúc',
     guestsLabel: 'Số người',
     statusSuccess: 'Thành công',

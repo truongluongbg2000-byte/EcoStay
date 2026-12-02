@@ -146,6 +146,7 @@ export const zh: AppDictionary = {
     expLabel: '有效期:',
     useNowBtn: '立即使用',
     bookingsTitle: '已预订服务',
+    bookingsEmpty: '还没有预订。去首页选择一个绿色场所吧！',
     bookedAtLabel: '预订时间',
     guestsLabel: '人数',
     statusSuccess: '成功',

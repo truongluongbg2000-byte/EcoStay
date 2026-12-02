@@ -749,6 +749,7 @@ export default function EcoStayApp() {
             onOpenFeedback={() => setIsFeedbackOpen(true)}
             onOpenAbout={() => setIsAboutOpen(true)}
             onResetData={handleResetData}
+            bookings={bookings}
             bankAccount={bankAccount}
             onLinkBank={(acc) => {
               setBankAccount(acc);

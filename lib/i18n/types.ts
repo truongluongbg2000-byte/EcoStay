@@ -195,6 +195,7 @@ export interface AppDictionary {
     expLabel: string;
     useNowBtn: string;
     bookingsTitle: string;
+    bookingsEmpty: string;
     bookedAtLabel: string;
     guestsLabel: string;
     statusSuccess: string;

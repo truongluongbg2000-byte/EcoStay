@@ -148,6 +148,7 @@ export const ja: AppDictionary = {
     expLabel: '有効期限:',
     useNowBtn: '今すぐ使う',
     bookingsTitle: '予約したサービス',
+    bookingsEmpty: 'まだ予約がありません。ホームでグリーンな施設を選びましょう！',
     bookedAtLabel: '予約日時',
     guestsLabel: '人数',
     statusSuccess: '成功',
