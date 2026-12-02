@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Home, Gift, QrCode, Footprints, Menu, Bot } from 'lucide-react';
+import { Home, Gift, QrCode, Footprints, Menu, Bot, CalendarCheck, ShoppingBag } from 'lucide-react';
 import { getDictionary, Lang } from '@/lib/i18n';
 import { UserProfile } from '@/data/types';
 import type { TabId } from './BottomNav';
@@ -13,6 +13,9 @@ interface SideNavProps {
   cartCount?: number;
   currentLang?: Lang;
   user: UserProfile;
+  bookingsCount: number;
+  onOpenBookings: () => void;
+  onOpenOrderHistory: () => void;
 }
 
 /** Desktop-only (lg+) left navigation. Mirrors BottomNav's tabs. */
@@ -23,6 +26,9 @@ export const SideNav: React.FC<SideNavProps> = ({
   cartCount = 0,
   currentLang = 'vi',
   user,
+  bookingsCount,
+  onOpenBookings,
+  onOpenOrderHistory,
 }) => {
   const t = getDictionary(currentLang);
   const displayRank = t.data.ranks[user.rank] || user.rank;
@@ -73,6 +79,32 @@ export const SideNav: React.FC<SideNavProps> = ({
           );
         })}
       </nav>
+
+      {/* Quick access: booked services + redemption history (shown in the More tab below lg) */}
+      <p className="mt-6 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        {t.desktop.quickAccessTitle}
+      </p>
+      <div className="mt-1 flex flex-col gap-1">
+        {[
+          { label: t.rewards.bookingsTitle, Icon: CalendarCheck, badge: bookingsCount, onClick: onOpenBookings },
+          { label: t.more.orderHistory, Icon: ShoppingBag, badge: 0, onClick: onOpenOrderHistory },
+        ].map(({ label, Icon, badge, onClick }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={onClick}
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+          >
+            <Icon size={19} className="shrink-0 stroke-[1.8]" />
+            <span className="flex-1 text-left leading-tight">{label}</span>
+            {badge > 0 && (
+              <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                {badge}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
 
       {/* EcoBot */}
       <button

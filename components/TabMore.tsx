@@ -212,10 +212,10 @@ export const TabMore: React.FC<TabMoreProps> = ({
           <ChevronRight size={16} className="text-slate-300" />
         </button>
 
-        {/* Booked Services (on xl screens it lives in the right rail instead) */}
+        {/* Booked Services (on lg+ screens it lives in the left SideNav instead) */}
         <button
           onClick={onOpenBookings}
-          className="xl:hidden flex w-full items-center justify-between p-3 hover:bg-slate-50 rounded-2xl transition-colors"
+          className="lg:hidden flex w-full items-center justify-between p-3 hover:bg-slate-50 rounded-2xl transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="text-emerald-800">
@@ -258,7 +258,7 @@ export const TabMore: React.FC<TabMoreProps> = ({
         {/* Order History */}
         <button
           onClick={() => onOpenHistory('orders')}
-          className="xl:hidden flex w-full items-center justify-between p-3 hover:bg-slate-50 rounded-2xl transition-colors"
+          className="lg:hidden flex w-full items-center justify-between p-3 hover:bg-slate-50 rounded-2xl transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="text-emerald-800">

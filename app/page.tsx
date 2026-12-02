@@ -679,6 +679,12 @@ export default function EcoStayApp() {
       cartCount={cartCount}
       currentLang={currentLang}
       user={user}
+      bookingsCount={bookings.length}
+      onOpenBookings={() => setIsBookingsOpen(true)}
+      onOpenOrderHistory={() => {
+        setHistoryTab('orders');
+        setIsHistoryOpen(true);
+      }}
     />
     <div className="relative mx-auto w-full max-w-md min-h-screen bg-[#F8FAF8] text-[#1B3B2B] pb-24 shadow-2xl font-sans rounded-none sm:rounded-[40px] overflow-hidden border-0 sm:border-8 sm:border-slate-800 flex flex-col justify-between lg:mx-0 lg:max-w-none lg:min-w-0 lg:flex-1 lg:justify-start lg:rounded-none lg:border-0 lg:shadow-none lg:pb-8 lg:overflow-visible">
       {/* Top Header */}
@@ -883,12 +889,6 @@ export default function EcoStayApp() {
       missions={missions}
       currentLang={currentLang}
       onNavigate={setActiveTab}
-      bookingsCount={bookings.length}
-      onOpenBookings={() => setIsBookingsOpen(true)}
-      onOpenOrderHistory={() => {
-        setHistoryTab('orders');
-        setIsHistoryOpen(true);
-      }}
     />
     </div>
   );
