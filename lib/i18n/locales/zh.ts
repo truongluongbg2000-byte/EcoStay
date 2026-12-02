@@ -38,6 +38,7 @@ export const zh: AppDictionary = {
     todayTitle: "今日任务",
     todayProgress: "已完成 {done}/{total}",
     howTitle: "使用方式",
+    quickAccessTitle: '快捷入口',
     steps: [
       { title: "扫描二维码", desc: "在客房、餐厅和绿色交通工具上扫码" },
       { title: "赚取 CB", desc: "每个环保行动都能获得积分" },

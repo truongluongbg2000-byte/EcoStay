@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { MapPin, Calendar, Users, Clock, XCircle, CheckCircle2 } from 'lucide-react';
+import { MapPin, Calendar, Users, Clock, XCircle, CheckCircle2, CalendarCheck, X } from 'lucide-react';
 import { Booking } from '@/data/types';
 import { getDictionary, getLanguageMeta, Lang } from '@/lib/i18n';
 
@@ -77,5 +77,43 @@ export const BookingCard: React.FC<{ booking: Booking; currentLang?: Lang }> = (
         </div>
       </div>
     </div>
+  );
+};
+
+export const BookedServicesModal: React.FC<{
+  isOpen: boolean;
+  onClose: () => void;
+  bookings: Booking[];
+  currentLang?: Lang;
+}> = ({ isOpen, onClose, bookings, currentLang = 'vi' }) => {
+  const t = getDictionary(currentLang);
+  if (!isOpen) return null;
+  return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fadeIn">
+        <div className="relative w-full max-w-md rounded-3xl bg-[#F8FAF8] p-5 shadow-2xl max-h-[90vh] flex flex-col text-left">
+          <div className="flex items-center justify-between border-b pb-3">
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
+                <CalendarCheck size={18} />
+              </div>
+              <h3 className="text-sm font-bold text-slate-800">{t.rewards.bookingsTitle}</h3>
+            </div>
+            <button
+              onClick={onClose}
+              className="rounded-full bg-slate-100 p-1.5 text-slate-500 hover:bg-slate-200"
+              aria-label={t.common.close}
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <div className="mt-3 flex-1 overflow-y-auto space-y-3 pr-1">
+            {bookings.length === 0 ? (
+              <p className="py-8 text-center text-xs text-slate-500">{t.rewards.bookingsEmpty}</p>
+            ) : (
+              bookings.map((b) => <BookingCard key={b.id} booking={b} currentLang={currentLang} />)
+            )}
+          </div>
+        </div>
+      </div>
   );
 };

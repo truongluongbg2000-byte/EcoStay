@@ -38,6 +38,7 @@ export const ja: AppDictionary = {
     todayTitle: "今日のミッション",
     todayProgress: "{done}/{total} 完了",
     howTitle: "ご利用の流れ",
+    quickAccessTitle: 'クイックアクセス',
     steps: [
       { title: "QRコードをスキャン", desc: "客室・レストラン・グリーン交通で" },
       { title: "CBを獲得", desc: "エコな行動ごとにポイント付与" },

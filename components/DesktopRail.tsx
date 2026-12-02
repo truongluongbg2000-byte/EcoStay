@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Leaf, Droplets, Zap, TreePine, ChevronRight } from 'lucide-react';
+import { Leaf, Droplets, Zap, TreePine, ChevronRight, CalendarCheck, ShoppingBag } from 'lucide-react';
 import { formatText, getDictionary, Lang } from '@/lib/i18n';
 import { DetailedMission, UserProfile } from '@/data/types';
 import { greenDestinations } from '@/data/greenDestinations';
@@ -96,10 +96,21 @@ interface DesktopRailProps {
   missions: DetailedMission[];
   currentLang: Lang;
   onNavigate: (tab: TabId) => void;
+  bookingsCount: number;
+  onOpenBookings: () => void;
+  onOpenOrderHistory: () => void;
 }
 
 /** Desktop-only (xl+) right column: wallet, impact, today's missions, how it works, QR. */
-export const DesktopRail: React.FC<DesktopRailProps> = ({ user, missions, currentLang, onNavigate }) => {
+export const DesktopRail: React.FC<DesktopRailProps> = ({
+  user,
+  missions,
+  currentLang,
+  onNavigate,
+  bookingsCount,
+  onOpenBookings,
+  onOpenOrderHistory,
+}) => {
   const t = getDictionary(currentLang);
   const done = missions.filter((m) => m.completed).length;
   const total = missions.length;
@@ -131,6 +142,36 @@ export const DesktopRail: React.FC<DesktopRailProps> = ({ user, missions, curren
           <ChevronRight size={16} />
         </button>
       </section>
+
+      {/* Quick access: booked services + redemption history (moved here from the More tab on xl) */}
+      <Card title={t.desktop.quickAccessTitle}>
+        <div className="space-y-1">
+          {[
+            { Icon: CalendarCheck, label: t.rewards.bookingsTitle, count: bookingsCount, onClick: onOpenBookings },
+            { Icon: ShoppingBag, label: t.more.orderHistory, count: 0, onClick: onOpenOrderHistory },
+          ].map(({ Icon, label, count, onClick }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={onClick}
+              className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left hover:bg-emerald-50"
+            >
+              <span className="flex items-center gap-2.5 text-sm font-semibold text-slate-700">
+                <Icon size={16} className="shrink-0 text-emerald-700" />
+                {label}
+              </span>
+              <span className="flex items-center gap-1.5">
+                {count > 0 && (
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                    {count}
+                  </span>
+                )}
+                <ChevronRight size={16} className="text-slate-300" />
+              </span>
+            </button>
+          ))}
+        </div>
+      </Card>
 
       {/* Today's missions */}
       <Card title={t.desktop.todayTitle}>

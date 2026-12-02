@@ -38,6 +38,7 @@ export const ko: AppDictionary = {
     todayTitle: "오늘의 미션",
     todayProgress: "{done}/{total} 완료",
     howTitle: "이용 방법",
+    quickAccessTitle: '바로가기',
     steps: [
       { title: "QR 코드 스캔", desc: "객실, 식당, 친환경 교통수단에서 스캔" },
       { title: "CB 적립", desc: "친환경 행동마다 포인트 적립" },

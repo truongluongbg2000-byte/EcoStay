@@ -38,6 +38,7 @@ export const vi: AppDictionary = {
     todayTitle: "Nhiệm vụ hôm nay",
     todayProgress: "{done}/{total} đã hoàn thành",
     howTitle: "Cách hoạt động",
+    quickAccessTitle: 'Truy cập nhanh',
     steps: [
       { title: "Quét mã QR", desc: "Quét mã tại phòng, nhà hàng, phương tiện xanh" },
       { title: "Tích CB", desc: "Mỗi hành động xanh được cộng điểm" },

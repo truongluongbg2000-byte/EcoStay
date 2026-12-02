@@ -38,6 +38,7 @@ export const en: AppDictionary = {
     todayTitle: "Today's missions",
     todayProgress: "{done}/{total} completed",
     howTitle: "How it works",
+    quickAccessTitle: 'Quick access',
     steps: [
       { title: "Scan a QR code", desc: "At your room, restaurants and green transport" },
       { title: "Earn CB", desc: "Every green action earns points" },

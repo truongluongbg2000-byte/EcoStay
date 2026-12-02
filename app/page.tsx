@@ -33,6 +33,7 @@ import { VoucherDetailModal } from '@/components/VoucherDetailModal';
 import { NotificationModal } from '@/components/NotificationModal';
 import { HandbookModal } from '@/components/HandbookModal';
 import { HistoryModal } from '@/components/HistoryModal';
+import { BookedServicesModal } from '@/components/BookingCard';
 import { FeedbackModal } from '@/components/FeedbackModal';
 import { AboutModal } from '@/components/AboutModal';
 import { AIChatModal } from '@/components/AIChatModal';
@@ -99,6 +100,7 @@ export default function EcoStayApp() {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isHandbookOpen, setIsHandbookOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isBookingsOpen, setIsBookingsOpen] = useState(false);
   const [historyTab, setHistoryTab] = useState<'points' | 'orders'>('points');
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
@@ -750,6 +752,7 @@ export default function EcoStayApp() {
             onOpenAbout={() => setIsAboutOpen(true)}
             onResetData={handleResetData}
             bookings={bookings}
+            onOpenBookings={() => setIsBookingsOpen(true)}
             bankAccount={bankAccount}
             onLinkBank={(acc) => {
               setBankAccount(acc);
@@ -846,6 +849,13 @@ export default function EcoStayApp() {
         currentLang={currentLang}
       />
 
+      <BookedServicesModal
+        isOpen={isBookingsOpen}
+        onClose={() => setIsBookingsOpen(false)}
+        bookings={bookings}
+        currentLang={currentLang}
+      />
+
       <HistoryModal
         isOpen={isHistoryOpen}
         onClose={() => setIsHistoryOpen(false)}
@@ -873,6 +883,12 @@ export default function EcoStayApp() {
       missions={missions}
       currentLang={currentLang}
       onNavigate={setActiveTab}
+      bookingsCount={bookings.length}
+      onOpenBookings={() => setIsBookingsOpen(true)}
+      onOpenOrderHistory={() => {
+        setHistoryTab('orders');
+        setIsHistoryOpen(true);
+      }}
     />
     </div>
   );

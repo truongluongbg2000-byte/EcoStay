@@ -96,6 +96,7 @@ export interface AppDictionary {
     todayTitle: string;
     todayProgress: string; // uses {done} {total}
     howTitle: string;
+    quickAccessTitle: string;
     steps: { title: string; desc: string }[];
     phoneTitle: string;
     phoneDesc: string;
